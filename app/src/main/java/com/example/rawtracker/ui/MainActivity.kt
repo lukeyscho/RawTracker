@@ -172,8 +172,10 @@ class MainActivity : AppCompatActivity() {
                         if (currentPhase == RunState.Phase.IDLE || currentPhase == RunState.Phase.RUNNING) {
                             onStartStopPressed()
                         }
-                        
-                        if (startPhase != RunState.Phase.IDLE) {
+
+                        // Saving is a deliberate two-step gesture: pause first,
+                        // then hold. Holding mid-run only pauses — never saves.
+                        if (startPhase == RunState.Phase.PAUSED) {
                             startSaveCountdown()
                         }
                     }
