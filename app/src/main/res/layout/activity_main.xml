@@ -292,6 +292,38 @@
         android:visibility="gone"
         android:elevation="10dp" />
 
+    <!-- Full-screen save confirmation: hides everything else until it fades -->
+    <LinearLayout
+        android:id="@+id/savedOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="#FFFFFF"
+        android:elevation="20dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/savedCheck"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:gravity="center"
+            android:text="✓"
+            android:textColor="#FFFFFF"
+            android:textSize="56sp"
+            android:includeFontPadding="false"
+            android:background="@drawable/bg_check_circle" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Saved"
+            android:textColor="#000000"
+            android:textSize="30sp"
+            android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+
     <!-- Touch lock: covers everything, consumes all touches while running -->
     <com.example.rawtracker.ui.TouchLockOverlay
         android:id="@+id/lockOverlay"

@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -58,6 +59,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var mainRoot: View
     private lateinit var totalSection: View
     private lateinit var idleHints: View
+    private lateinit var savedOverlay: View
+    private lateinit var savedCheck: View
 
     private var screenLocked = false
     private var lastLapIndex = 1
@@ -106,6 +109,8 @@ class MainActivity : AppCompatActivity() {
         mainRoot = findViewById(R.id.mainRoot)
         totalSection = findViewById(R.id.totalSection)
         idleHints = findViewById(R.id.idleHints)
+        savedOverlay = findViewById(R.id.savedOverlay)
+        savedCheck = findViewById(R.id.savedCheck)
 
         val mainContainer = findViewById<View>(R.id.mainContainer)
         ViewCompat.setOnApplyWindowInsetsListener(mainRoot) { v, insets ->
@@ -238,14 +243,32 @@ class MainActivity : AppCompatActivity() {
     private fun triggerSavedConfirmation() {
         symbolEffectJob?.cancel()
         symbolEffectJob = lifecycleScope.launch {
-            phaseSymbol.text = "Saved!"
-            phaseSymbol.textSize = 80f // Slightly smaller than the icons to fit text
-            phaseSymbol.setTextColor(Color.BLACK) // Screen is white in Idle mode
-            phaseSymbol.visibility = View.VISIBLE
-            delay(3000)
-            phaseSymbol.visibility = View.GONE
-            phaseSymbol.textSize = 120f // Reset for icons
-            
+            try {
+                phaseSymbol.visibility = View.GONE
+
+                // Full-screen white overlay: only the check + "Saved" visible.
+                // Shown instantly (no fade-in) so the resetting stats behind
+                // it never flash through.
+                savedOverlay.alpha = 1f
+                savedOverlay.visibility = View.VISIBLE
+
+                // Pop the check circle in
+                savedCheck.scaleX = 0.5f
+                savedCheck.scaleY = 0.5f
+                savedCheck.animate().scaleX(1f).scaleY(1f)
+                    .setDuration(400)
+                    .setInterpolator(OvershootInterpolator(2f))
+                    .start()
+
+                delay(2400)
+                savedOverlay.animate().alpha(0f).setDuration(350).start()
+                delay(350)
+            } finally {
+                // Also runs on cancellation so the overlay can never get stuck
+                savedOverlay.visibility = View.GONE
+                savedOverlay.alpha = 1f
+            }
+
             // Set to null and refresh UI to show history button
             symbolEffectJob = null
             service?.runState?.value?.let { render(it) }
