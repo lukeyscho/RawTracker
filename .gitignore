@@ -10,6 +10,7 @@ local.properties
 .kotlin/
 
 # --- ios/ ---
+*.xcodeproj
 xcuserdata/
 DerivedData/
 *.ipa
