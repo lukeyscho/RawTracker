@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.example.rawtracker">
+
+    <!-- ============ LOCATION ============ -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Must be requested SEPARATELY, after fine location is granted.
+         On Android 11+ the system forces the user through the Settings page
+         to select "Allow all the time". See PermissionHelper. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <!-- ============ FOREGROUND SERVICE ============ -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14 (API 34) enforces per-type FGS permissions -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- ============ NETWORK (Strava upload) ============ -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- ============ CPU WAKE LOCK (screen-off tracking) ============ -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- ============ BLUETOOTH LE (API 31+ model) ============ -->
+    <!-- neverForLocation: we scan only for HRM straps, so scan results
+         are stripped of location-inferable data and we do NOT need
+         location permission for the scan itself. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Legacy (API <= 30) -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+
+    <!-- ============ BATTERY OPTIMIZATION PROMPT ============ -->
+    <!-- Allows ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS dialog.
+         NOTE: if you ship to the Play Store, Google restricts this
+         permission; the fallback in BatteryHelper opens the settings
+         list instead, which is always allowed. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="true" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="true" />
+
+    <application
+        android:name=".RawTrackerApp"
+        android:label="RawTracker"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.RawTracker">
+
+        <activity
+            android:name="com.example.rawtracker.ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- singleTask + exported so the Strava OAuth browser redirect
+             (rawtracker://localhost?code=...) returns to the existing
+             instance via onNewIntent instead of stacking a new one. -->
+        <activity
+            android:name="com.example.rawtracker.ui.HistoryActivity"
+            android:label="Run History"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.RawTracker">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rawtracker" android:host="localhost" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.example.rawtracker.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- BOTH service types declared, as required:
+             location        -> GPS polling
+             connectedDevice -> BLE heart-rate strap -->
+        <service
+            android:name="com.example.rawtracker.service.RunTrackingService"
+            android:exported="false"
+            android:foregroundServiceType="location|connectedDevice"
+            android:stopWithTask="false" />
+
+    </application>
+</manifest>

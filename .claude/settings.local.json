@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew assembleDebug -q)",
+      "Bash(export JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\")",
+      "Bash(curl -s https://developers.strava.com/guidelines/)",
+      "Bash(curl -sL -o strava-buttons.zip https://developers.strava.com/downloads/1.1-Connect-with-Strava-Buttons.zip)",
+      "Bash(unzip -o -q strava-buttons.zip)",
+      "Bash(grep -vi '.zip$')",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -q -m 'Snapshot before UI modernization *)"
+    ]
+  }
+}
