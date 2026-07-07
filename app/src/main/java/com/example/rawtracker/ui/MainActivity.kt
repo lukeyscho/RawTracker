@@ -57,6 +57,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var lockOverlay: TouchLockOverlay
     private lateinit var mainRoot: View
     private lateinit var totalSection: View
+    private lateinit var idleHints: View
 
     private var screenLocked = false
     private var lastLapIndex = 1
@@ -104,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         lockOverlay = findViewById(R.id.lockOverlay)
         mainRoot = findViewById(R.id.mainRoot)
         totalSection = findViewById(R.id.totalSection)
+        idleHints = findViewById(R.id.idleHints)
 
         val mainContainer = findViewById<View>(R.id.mainContainer)
         ViewCompat.setOnApplyWindowInsetsListener(mainRoot) { v, insets ->
@@ -274,6 +276,8 @@ class MainActivity : AppCompatActivity() {
         val showIdleButtons = s.phase == RunState.Phase.IDLE && !isSavingOrSaved
         historyButton.visibility = if (showIdleButtons) View.VISIBLE else View.GONE
         hrmButton.visibility = if (showIdleButtons) View.VISIBLE else View.GONE
+        // INVISIBLE, not GONE: this block is the layout's flexible spacer
+        idleHints.visibility = if (showIdleButtons) View.VISIBLE else View.INVISIBLE
         
         // HRM Button Text
         hrmButton.text = if (s.hrmConnectionState == RunState.HrmState.CONNECTED) "DISCONNECT HRM" else "PAIR HRM"
@@ -381,8 +385,8 @@ class MainActivity : AppCompatActivity() {
 
         if (countdownJob?.isActive != true) {
             statusLine.text = when (s.phase) {
-                RunState.Phase.RUNNING -> "RECORDING · $accuracyText · Vol↑ stop · Vol↓ lap"
-                RunState.Phase.IDLE -> "$gpsStatus $accuracyText · Vol↑ start"
+                RunState.Phase.RUNNING -> "RECORDING · $accuracyText"
+                RunState.Phase.IDLE -> "$gpsStatus · $accuracyText"
                 RunState.Phase.PAUSED -> "PAUSED · $accuracyText"
             }
         }
