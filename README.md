@@ -4,6 +4,13 @@ A minimal, distraction-free GPS run tracker for Android. Big numbers, hardware-b
 
 Built for running with the phone in a pocket or armband: the entire run is controlled with the volume keys, the touchscreen locks itself while recording, and the display flips between high-contrast black and white so it's readable in direct sunlight.
 
+## Repository layout
+
+| Directory | Platform |
+|---|---|
+| [`android/`](android/) | Android app (Kotlin, XML views) — the original implementation |
+| [`ios/`](ios/) | iOS app (Swift, SwiftUI) — feature-parity port |
+
 ## Features
 
 - **1 Hz GPS recording** with noise gating (accuracy, displacement, and speed filters) so distance doesn't creep while you wait at a traffic light
@@ -27,8 +34,10 @@ Saving is deliberately two-step (pause, then hold) so a run can't be ended by ac
 
 ## Building
 
-1. Open the project in Android Studio (AGP 9, compileSdk 36, minSdk 26).
-2. For Strava upload, create an API application at [strava.com/settings/api](https://www.strava.com/settings/api) with **Authorization Callback Domain** set to `localhost`, then add to `local.properties`:
+### Android
+
+1. Open `android/` in Android Studio (AGP 9, compileSdk 36, minSdk 26).
+2. For Strava upload, create an API application at [strava.com/settings/api](https://www.strava.com/settings/api) with **Authorization Callback Domain** set to `localhost`, then add to `android/local.properties`:
 
    ```properties
    strava.clientId=YOUR_CLIENT_ID
@@ -36,7 +45,17 @@ Saving is deliberately two-step (pause, then hold) so a run can't be ended by ac
    ```
 
    The app builds and runs fine without these — the Strava button explains what's missing.
-3. Build and install: `./gradlew installDebug`
+3. Build and install: `cd android && ./gradlew installDebug`
+
+### iOS
+
+1. Requires Xcode 16+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+2. Copy `ios/Config/Secrets.template.xcconfig` to `ios/Config/Secrets.xcconfig` and fill in the same Strava credentials.
+3. `cd ios && xcodegen generate && open RawTracker.xcodeproj`
+
+> The iOS app uses the volume buttons for run control via an AVAudioSession
+> workaround. This is against App Store review guidelines, so the iOS build is
+> intended for sideloading, not App Store distribution.
 
 > Note: new Strava API applications are limited to one connected athlete (you). Distributing to other users requires a [capacity increase request](https://developers.strava.com) from Strava.
 

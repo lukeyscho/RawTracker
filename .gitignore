@@ -1,8 +1,17 @@
+# --- shared ---
+.DS_Store
+
+# --- android/ (patterns are un-anchored: match at any depth) ---
 *.iml
 .gradle/
 build/
-app/build/
 local.properties
 .idea/
-.DS_Store
 .kotlin/
+
+# --- ios/ ---
+xcuserdata/
+DerivedData/
+*.ipa
+*.xcarchive
+Secrets.xcconfig
