@@ -389,6 +389,12 @@ class MainActivity : AppCompatActivity() {
         lapPace.text = "${RunState.formatPace(s.lapPaceSecPerKm)} /km"
         lapTime.text = RunState.formatTime(s.lapElapsedMs)
 
+        // Barlow is wider than the old condensed font: shrink the big
+        // numerals once they grow an extra digit ("1:00:00", "10.00 km")
+        // so hour-plus / 10km-plus laps never clip.
+        lapTime.textSize = if (s.lapElapsedMs >= 3_600_000L) 56f else 72f
+        lapDistance.textSize = if (s.lapDistanceMeters >= 10_000) 56f else 72f
+
         heartRate.text = when (s.hrmConnectionState) {
             RunState.HrmState.CONNECTED -> "${s.heartRateBpm ?: "--"}"
             RunState.HrmState.SCANNING -> "scanning…"
@@ -442,6 +448,9 @@ class MainActivity : AppCompatActivity() {
                 lapTime.text = RunState.formatTime(completedLap.elapsedMs)
                 val lapPaceVal = (completedLap.elapsedMs / 1000.0) / (completedLap.distanceMeters / 1000.0)
                 lapPace.text = "${RunState.formatPace(lapPaceVal)} /km"
+                // Same long-value shrink as render(), for the frozen summary
+                lapTime.textSize = if (completedLap.elapsedMs >= 3_600_000L) 56f else 72f
+                lapDistance.textSize = if (completedLap.distanceMeters >= 10_000) 56f else 72f
             }
 
             delay(5000)
