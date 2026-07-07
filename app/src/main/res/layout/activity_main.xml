@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/mainRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -211,14 +212,24 @@
                 android:fontFamily="sans-serif-condensed"
                 android:includeFontPadding="false" />
 
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="10dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_heart"
+                app:tint="#EF5350" />
+
             <TextView
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="❤"
-                android:textColor="#EF5350"
-                android:textSize="24sp" />
+                android:layout_marginStart="6dp"
+                android:text="BPM"
+                android:textColor="#888888"
+                android:textSize="12sp"
+                android:letterSpacing="0.12"
+                android:fontFamily="sans-serif-medium" />
 
             <Button
                 android:id="@+id/hrmButton"
