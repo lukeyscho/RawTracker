@@ -154,11 +154,16 @@
                 android:id="@+id/hrmButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
                 android:text="PAIR HRM"
                 android:textSize="14sp"
                 android:textAllCaps="true"
-                android:letterSpacing="0.1"
-                style="@style/Widget.AppCompat.Button.Colored" />
+                android:letterSpacing="0.08"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="#000000"
+                android:background="@drawable/bg_button_outline"
+                android:backgroundTint="#000000" />
         </LinearLayout>
 
         <TextView
@@ -172,26 +177,37 @@
 
         <TextView
             android:id="@+id/statusLine"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
-            android:padding="4dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
             android:gravity="center"
             android:text="READY · Vol↑ start"
             android:textColor="#FFFFFF"
             android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:background="@drawable/bg_button_pill"
+            android:backgroundTint="#00000000" />
 
         <Button
             android:id="@+id/historyButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
             android:text="VIEW HISTORY"
             android:textSize="14sp"
             android:textAllCaps="true"
-            android:letterSpacing="0.1"
-            style="@style/Widget.AppCompat.Button.Colored" />
+            android:letterSpacing="0.08"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/bg_button_pill"
+            android:backgroundTint="#000000" />
     </LinearLayout>
 
     <!-- Phase Symbol Overlay (Play/Pause/Countdown) -->

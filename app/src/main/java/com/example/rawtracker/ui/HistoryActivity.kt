@@ -284,16 +284,19 @@ class HistoryActivity : AppCompatActivity() {
                 StravaButtonState.POST -> {
                     holder.stravaButton.text = "POST TO STRAVA"
                     holder.stravaButton.isEnabled = true
+                    holder.stravaButton.alpha = 1f
                     holder.stravaButton.backgroundTintList = android.content.res.ColorStateList.valueOf(STRAVA_ORANGE)
                 }
                 StravaButtonState.UPLOADING -> {
                     holder.stravaButton.text = "UPLOADING…"
                     holder.stravaButton.isEnabled = false
+                    holder.stravaButton.alpha = 0.55f
                     holder.stravaButton.backgroundTintList = android.content.res.ColorStateList.valueOf(STRAVA_ORANGE)
                 }
                 StravaButtonState.POSTED -> {
                     holder.stravaButton.text = "POSTED ✓"
                     holder.stravaButton.isEnabled = false
+                    holder.stravaButton.alpha = 1f
                     holder.stravaButton.backgroundTintList = android.content.res.ColorStateList.valueOf(POSTED_GREEN)
                 }
             }

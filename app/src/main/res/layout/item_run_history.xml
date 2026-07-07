@@ -3,9 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:background="#111111"
-    android:layout_marginBottom="8dp">
+    android:padding="18dp"
+    android:background="@drawable/bg_card"
+    android:layout_marginBottom="10dp">
 
     <TextView
         android:id="@+id/dateText"
@@ -62,13 +62,13 @@
             android:layout_height="wrap_content"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
             android:text="SHARE .FIT"
-            android:textColor="#000000"
+            android:textColor="#FFD54F"
             android:textSize="13sp"
-            android:letterSpacing="0.08"
-            android:backgroundTint="#FFD54F" />
+            android:letterSpacing="0.06"
+            android:fontFamily="sans-serif-medium"
+            android:background="@drawable/bg_button_outline"
+            android:backgroundTint="#3AFFD54F" />
 
         <Button
             android:id="@+id/stravaButton"
@@ -77,12 +77,12 @@
             android:layout_marginStart="8dp"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
             android:text="POST TO STRAVA"
             android:textColor="#FFFFFF"
             android:textSize="13sp"
-            android:letterSpacing="0.08"
+            android:letterSpacing="0.06"
+            android:fontFamily="sans-serif-medium"
+            android:background="@drawable/bg_button_pill"
             android:backgroundTint="#FC4C02" />
 
     </LinearLayout>

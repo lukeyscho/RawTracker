@@ -2,6 +2,7 @@ package com.example.rawtracker.ui
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.res.ColorStateList
 import android.content.Intent
 import android.content.ServiceConnection
 import android.os.Bundle
@@ -335,14 +336,15 @@ class MainActivity : AppCompatActivity() {
             lapTime.setTextColor(lapTextColor)
             hrmName.setTextColor(secondaryTextColor)
 
-            // Status Line Banner - Only in IDLE
+            // Status chip - colored only in IDLE
+            // (tint, not setBackgroundColor, to keep the pill shape)
             if (s.phase == RunState.Phase.IDLE) {
                 val isGpsReady = (s.gpsAccuracyMeters ?: 100f) <= 15f
-                val bannerColor = if (isGpsReady) Color.parseColor("#4CAF50") else Color.parseColor("#FFBF00")
-                statusLine.setBackgroundColor(bannerColor)
+                val chipColor = if (isGpsReady) Color.parseColor("#4CAF50") else Color.parseColor("#FFBF00")
+                statusLine.backgroundTintList = ColorStateList.valueOf(chipColor)
                 statusLine.setTextColor(Color.BLACK)
             } else {
-                statusLine.setBackgroundColor(Color.TRANSPARENT)
+                statusLine.backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
                 statusLine.setTextColor(secondaryTextColor)
             }
         }
