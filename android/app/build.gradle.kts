@@ -15,6 +15,13 @@ val localProperties = Properties().apply {
 val stravaClientId: String = localProperties.getProperty("strava.clientId", "")
 val stravaClientSecret: String = localProperties.getProperty("strava.clientSecret", "")
 
+// Release signing, also from local.properties (keystore lives outside the repo):
+//   keystore.path=/absolute/path/to/rawtracker.jks
+//   keystore.password=...
+//   key.alias=rawtracker
+//   key.password=...
+val keystorePath: String? = localProperties.getProperty("keystore.path")
+
 android {
     namespace = "com.example.rawtracker"
     compileSdk {
@@ -36,10 +43,24 @@ android {
         buildConfigField("String", "STRAVA_CLIENT_SECRET", "\"$stravaClientSecret\"")
     }
 
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = localProperties.getProperty("keystore.password")
+                keyAlias = localProperties.getProperty("key.alias")
+                keyPassword = localProperties.getProperty("key.password")
+            }
+        }
+    }
+
     buildTypes {
         release {
             optimization {
                 enable = false
+            }
+            if (keystorePath != null) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
