@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.lukeyscho.rawtracker">
 
+    <uses-feature android:name="android.hardware.telephony" android:required="true" />
+
     <!-- ============ LOCATION ============ -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
