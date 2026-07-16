@@ -328,7 +328,7 @@
     </LinearLayout>
 
     <!-- Touch lock: covers everything, consumes all touches while running -->
-    <com.example.rawtracker.ui.TouchLockOverlay
+    <com.lukeyscho.rawtracker.ui.TouchLockOverlay
         android:id="@+id/lockOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
