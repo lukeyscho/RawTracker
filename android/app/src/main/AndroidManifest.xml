@@ -66,7 +66,7 @@
         android:theme="@style/Theme.RawTracker">
 
         <activity
-            android:name="com.example.rawtracker.ui.MainActivity"
+            android:name="com.lukeyscho.rawtracker.ui.MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait">
@@ -80,7 +80,7 @@
              (rawtracker://localhost?code=...) returns to the existing
              instance via onNewIntent instead of stacking a new one. -->
         <activity
-            android:name="com.example.rawtracker.ui.HistoryActivity"
+            android:name="com.lukeyscho.rawtracker.ui.HistoryActivity"
             android:label="Run History"
             android:exported="true"
             android:launchMode="singleTask"
@@ -96,7 +96,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.example.rawtracker.fileprovider"
+            android:authorities="com.lukeyscho.rawtracker.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
@@ -108,7 +108,7 @@
              location        -> GPS polling
              connectedDevice -> BLE heart-rate strap -->
         <service
-            android:name="com.example.rawtracker.service.RunTrackingService"
+            android:name="com.lukeyscho.rawtracker.service.RunTrackingService"
             android:exported="false"
             android:foregroundServiceType="location|connectedDevice"
             android:stopWithTask="false" />

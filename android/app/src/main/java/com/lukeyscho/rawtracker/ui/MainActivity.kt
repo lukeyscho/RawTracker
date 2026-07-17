@@ -352,7 +352,7 @@ class MainActivity : AppCompatActivity() {
             val bgColor = if (isWhiteBackground) Color.WHITE else Color.BLACK
             val primaryTextColor = if (isWhiteBackground) Color.BLACK else Color.WHITE
             val secondaryTextColor = if (isWhiteBackground) Color.GRAY else Color.parseColor("#666666")
-            val lapTextColor = if (isWhiteBackground) Color.parseColor("#B8860B") else Color.parseColor("#FFD54F")
+            val lapTextColor = Color.parseColor("#FFC107")
 
             mainRoot.setBackgroundColor(bgColor)
             totalDistance.setTextColor(primaryTextColor)
@@ -369,7 +369,7 @@ class MainActivity : AppCompatActivity() {
             // (tint, not setBackgroundColor, to keep the pill shape)
             if (s.phase == RunState.Phase.IDLE) {
                 val isGpsReady = (s.gpsAccuracyMeters ?: 100f) <= 15f
-                val chipColor = if (isGpsReady) Color.parseColor("#4CAF50") else Color.parseColor("#FFBF00")
+                val chipColor = if (isGpsReady) Color.parseColor("#4CAF50") else Color.parseColor("#FFC107")
                 statusLine.backgroundTintList = ColorStateList.valueOf(chipColor)
                 statusLine.setTextColor(Color.BLACK)
             } else {
@@ -433,7 +433,7 @@ class MainActivity : AppCompatActivity() {
         val completedLap = s.completedLaps.lastOrNull()
         
         lapEffectJob = lifecycleScope.launch {
-            mainRoot.setBackgroundColor(Color.parseColor("#FFD54F"))
+            mainRoot.setBackgroundColor(Color.parseColor("#FFC107"))
             val black = Color.BLACK
             totalDistance.setTextColor(black)
             totalPace.setTextColor(black)
