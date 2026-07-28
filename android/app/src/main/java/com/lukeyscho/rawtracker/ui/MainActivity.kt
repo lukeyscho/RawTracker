@@ -12,6 +12,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import android.graphics.Color
@@ -50,10 +51,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var lapPace: TextView
     private lateinit var lapTime: TextView
     private lateinit var heartRate: TextView
+    private lateinit var heartIcon: ImageView
     private lateinit var hrmButton: Button
     private lateinit var hrmName: TextView
     private lateinit var statusLine: TextView
     private lateinit var phaseSymbol: TextView
+    private lateinit var phaseHint: TextView
     private lateinit var historyButton: Button
     private lateinit var lockOverlay: TouchLockOverlay
     private lateinit var mainRoot: View
@@ -100,10 +103,12 @@ class MainActivity : AppCompatActivity() {
         lapPace = findViewById(R.id.lapPace)
         lapTime = findViewById(R.id.lapTime)
         heartRate = findViewById(R.id.heartRate)
+        heartIcon = findViewById(R.id.heartIcon)
         hrmButton = findViewById(R.id.hrmButton)
         hrmName = findViewById(R.id.hrmName)
         statusLine = findViewById(R.id.statusLine)
         phaseSymbol = findViewById(R.id.phaseSymbol)
+        phaseHint = findViewById(R.id.phaseHint)
         historyButton = findViewById(R.id.historyButton)
         lockOverlay = findViewById(R.id.lockOverlay)
         mainRoot = findViewById(R.id.mainRoot)
@@ -216,6 +221,7 @@ class MainActivity : AppCompatActivity() {
     private fun startSaveCountdown() {
         countdownJob = lifecycleScope.launch {
             phaseSymbol.visibility = View.VISIBLE
+            phaseHint.visibility = View.GONE
             historyButton.visibility = View.GONE
             hrmButton.visibility = View.GONE
             // Use same color logic as other symbols
@@ -247,6 +253,7 @@ class MainActivity : AppCompatActivity() {
         symbolEffectJob = lifecycleScope.launch {
             try {
                 phaseSymbol.visibility = View.GONE
+                phaseHint.visibility = View.GONE
 
                 // Full-screen white overlay: only the check + "Saved" visible.
                 // Shown instantly (no fade-in) so the resetting stats behind
@@ -338,9 +345,11 @@ class MainActivity : AppCompatActivity() {
                 phaseSymbol.text = "Ⅱ"
                 phaseSymbol.setTextColor(Color.BLACK)
                 phaseSymbol.visibility = View.VISIBLE
+                phaseHint.visibility = View.VISIBLE
             } else if (s.phase == RunState.Phase.RUNNING && symbolEffectJob?.isActive != true) {
                 // Hide play symbol after 2s flash
                 phaseSymbol.visibility = View.GONE
+                phaseHint.visibility = View.GONE
             }
         }
         lastPhase = s.phase
@@ -397,13 +406,20 @@ class MainActivity : AppCompatActivity() {
         lapTime.textSize = if (s.lapElapsedMs >= 3_600_000L) 56f else 72f
         lapDistance.textSize = if (s.lapDistanceMeters >= 10_000) 56f else 72f
 
+        // No monitor paired: hide the "--" reading and heart symbol entirely
+        // (keep the icon INVISIBLE, not GONE, so its weight still right-aligns
+        // the PAIR HRM button while IDLE). Any active state shows the reading.
+        val hasHrm = s.hrmConnectionState != RunState.HrmState.DISCONNECTED
+        heartRate.visibility = if (hasHrm) View.VISIBLE else View.GONE
+        heartIcon.visibility = if (hasHrm) View.VISIBLE else View.INVISIBLE
+
         heartRate.text = when (s.hrmConnectionState) {
             RunState.HrmState.CONNECTED -> "${s.heartRateBpm ?: "--"}"
             RunState.HrmState.SCANNING -> "scanning…"
             RunState.HrmState.CONNECTING -> "connecting…"
             RunState.HrmState.DISCONNECTED -> "--"
         }
-        
+
         // Dynamically adjust text size to prevent layout shifting
         heartRate.textSize = when (s.hrmConnectionState) {
             RunState.HrmState.CONNECTED, RunState.HrmState.DISCONNECTED -> 54f
@@ -476,7 +492,9 @@ class MainActivity : AppCompatActivity() {
             // Force Black text if Paused (White bg), Force White text if Running (Black bg)
             phaseSymbol.setTextColor(if (phase == RunState.Phase.PAUSED) Color.BLACK else Color.WHITE)
             phaseSymbol.visibility = View.VISIBLE
-            
+            // Save hint only makes sense while paused (hold volume-up to save)
+            phaseHint.visibility = if (phase == RunState.Phase.PAUSED) View.VISIBLE else View.GONE
+
             if (phase == RunState.Phase.RUNNING) {
                 delay(2000)
                 // Double check we haven't changed phase during the delay
