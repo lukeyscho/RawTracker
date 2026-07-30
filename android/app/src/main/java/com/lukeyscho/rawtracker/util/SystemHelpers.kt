@@ -20,36 +20,23 @@ import androidx.core.content.ContextCompat
 /**
  * Handles the modern (Android 10+ / Pixel) permission choreography.
  *
- * KEY RULE for background location:
- *   You CANNOT request ACCESS_BACKGROUND_LOCATION in the same dialog as
- *   fine location. On Android 11+ the system will not even show a dialog —
- *   requesting it routes the user to the app's location settings page,
- *   where they must manually choose "Allow all the time".
+ * The app does NOT use ACCESS_BACKGROUND_LOCATION: run recording continues
+ * via the foreground service (type=location) with its persistent
+ * notification, which counts as while-in-use access. So only "while using
+ * the app" location is requested.
  *
  * Flow implemented here:
  *   Step 1: request FINE (+ COARSE) location            -> runtime dialog
  *   Step 2: request POST_NOTIFICATIONS (13+), BT (12+)  -> runtime dialogs
- *   Step 3: if background location not granted, show a rationale dialog
- *           explaining WHY ("Allow all the time" keeps GPS alive when the
- *           screen is off), then fire the request that lands the user in
- *           Settings.
  */
 object PermissionHelper {
 
     const val REQ_FOREGROUND = 100
-    const val REQ_BACKGROUND = 101
     const val REQ_AUX = 102
 
     fun hasFineLocation(ctx: Context): Boolean =
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
-
-    fun hasBackgroundLocation(ctx: Context): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ContextCompat.checkSelfPermission(
-                ctx, Manifest.permission.ACCESS_BACKGROUND_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-        } else true
 
     fun hasBluetooth(ctx: Context): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -66,8 +53,7 @@ object PermissionHelper {
         } else true
 
     fun allGranted(ctx: Context): Boolean =
-        hasFineLocation(ctx) && hasBackgroundLocation(ctx) &&
-            hasBluetooth(ctx) && hasNotifications(ctx)
+        hasFineLocation(ctx) && hasBluetooth(ctx) && hasNotifications(ctx)
 
     /** Step 1 */
     fun requestForegroundLocation(activity: Activity) {
@@ -94,46 +80,6 @@ object PermissionHelper {
         if (perms.isNotEmpty()) {
             ActivityCompat.requestPermissions(activity, perms.toTypedArray(), REQ_AUX)
         }
-    }
-
-    /**
-     * Step 3: guide user to "Allow all the time".
-     * Explains first, because after the Settings page opens we have no
-     * further chance to communicate.
-     */
-    fun requestBackgroundLocation(activity: Activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
-        if (hasBackgroundLocation(activity)) return
-
-        AlertDialog.Builder(activity)
-            .setTitle("Allow location \"All the time\"")
-            .setMessage(
-                "To keep recording your run when the screen is off or you " +
-                "switch apps, Android requires location access set to " +
-                "\"Allow all the time\".\n\n" +
-                "On the next screen tap Permissions → Location → " +
-                "Allow all the time."
-            )
-            .setPositiveButton("Open settings") { _, _ ->
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    // On 11+ this request cannot show a dialog; the system
-                    // treats it as a deep-link into the settings page.
-                    ActivityCompat.requestPermissions(
-                        activity,
-                        arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
-                        REQ_BACKGROUND
-                    )
-                } else {
-                    // Android 10 can still show "Allow all the time" in-dialog
-                    ActivityCompat.requestPermissions(
-                        activity,
-                        arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
-                        REQ_BACKGROUND
-                    )
-                }
-            }
-            .setNegativeButton("Not now", null)
-            .show()
     }
 
     /** Last-resort deep link if the user permanently denied something. */

@@ -8,10 +8,12 @@
     <!-- ============ LOCATION ============ -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Must be requested SEPARATELY, after fine location is granted.
-         On Android 11+ the system forces the user through the Settings page
-         to select "Allow all the time". See PermissionHelper. -->
-    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- No ACCESS_BACKGROUND_LOCATION: run recording continues via the
+         foreground service (type=location) with its persistent notification,
+         which is while-in-use access. Background location would only be
+         needed to read location with no foreground service running, which
+         this app never does — and it triggers a separate, stricter Play
+         Store review. -->
 
     <!-- ============ FOREGROUND SERVICE ============ -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

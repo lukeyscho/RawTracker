@@ -526,7 +526,6 @@ class MainActivity : AppCompatActivity() {
         when {
             !PermissionHelper.hasFineLocation(this) -> PermissionHelper.requestForegroundLocation(this)
             !PermissionHelper.hasBluetooth(this) || !PermissionHelper.hasNotifications(this) -> PermissionHelper.requestAuxiliaryPermissions(this)
-            !PermissionHelper.hasBackgroundLocation(this) -> PermissionHelper.requestBackgroundLocation(this)
             !BatteryHelper.isUnrestricted(this) -> BatteryHelper.promptDisableOptimizations(this)
         }
     }
@@ -540,7 +539,6 @@ class MainActivity : AppCompatActivity() {
                 runPermissionFlow()
             }
             PermissionHelper.REQ_AUX -> runPermissionFlow()
-            PermissionHelper.REQ_BACKGROUND -> runPermissionFlow()
         }
     }
 }
